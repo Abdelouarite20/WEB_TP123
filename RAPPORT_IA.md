@@ -23,7 +23,7 @@ Au début, le projet contient plusieurs niveaux : composants Angular, services, 
 
 ### Ce que l'assistant m'a aidé à faire
 
-L'assistant m'a aidé à repérer le composant racine, les routes, `AuthService`, l'intercepteur JWT, le guard et les routes Express. Il m'a aussi aidé à formaliser le schéma suivant :
+L'assistant m'a aidé à repérer le composant racine, les routes, `AuthService`, l'intercepteur JWT, le guard et les routes Express. Il m'a aussi aidé à formaliser le schéma suivant:
 
 `composant → service → HttpClient → API Express → Mongoose/MongoDB`.
 
