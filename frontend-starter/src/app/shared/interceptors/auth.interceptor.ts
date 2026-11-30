@@ -4,10 +4,9 @@ import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 
-/** Adds the bearer token to protected API requests. */
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
-  // Le JWT reste réservé aux routes protégées de notre API locale.
-  const protectedApi = /^\/api\/(?:users\/me(?:\?|$)|tracks(?:\/|\?|$))/.test(request.url);
+  const publicCatalog = /^\/api\/tracks\/public(?:\?|$)/.test(request.url);
+  const protectedApi = !publicCatalog && /^\/api\/(?:users\/(?:me|search)(?:\?|$)|(?:tracks|playlists|friends|friend-requests|activity)(?:\/|\?|$))/.test(request.url);
   if (!protectedApi) {
     return next(request);
   }

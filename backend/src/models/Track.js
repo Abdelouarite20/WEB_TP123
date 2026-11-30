@@ -1,10 +1,5 @@
 import mongoose from "mongoose";
 
-/*
- * Ce schéma conserve les métadonnées d'une piste. Le fichier audio lui-même
- * reste sur le disque ; storedName contient le nom technique utilisé côté
- * serveur et n'est jamais exposé par toPublic().
- */
 const schema = new mongoose.Schema(
   {
     ownerId: {
@@ -14,21 +9,30 @@ const schema = new mongoose.Schema(
       index: true,
     },
     title: { type: String, required: true, trim: true },
+    artist: { type: String, trim: true, maxlength: 120, default: "" },
+    visibility: { type: String, enum: ["private", "public"], default: "private" },
+    publishedAt: { type: Date, default: null },
+    sharedWith: {
+      type: [{
+        _id: false,
+        userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+        friendshipId: { type: mongoose.Schema.Types.ObjectId, ref: "Friendship", required: true },
+        sharedAt: { type: Date, default: Date.now },
+      }],
+      default: [], select: false,
+    },
     originalName: { type: String, required: true },
     storedName: { type: String, required: true, select: false },
     mimeType: { type: String, required: true },
     size: { type: Number, required: true, min: 0 },
   },
-  { timestamps: true },
+  { timestamps: true, optimisticConcurrency: true },
 );
 
-// Cet index accélère la liste des pistes d'un utilisateur triées par date.
 schema.index({ ownerId: 1, createdAt: -1 });
+schema.index({ visibility: 1, publishedAt: -1, createdAt: -1 });
+schema.index({ "sharedWith.userId": 1 });
 
-/**
- * Convertit un document Mongoose en objet sûr pour le frontend.
- * L'identifiant MongoDB devient la propriété simple `id` attendue par Angular.
- */
 schema.methods.toPublic = function () {
   console.debug(`[track-model] Préparation de la piste publique ${this.id}`);
   return {
@@ -39,6 +43,10 @@ schema.methods.toPublic = function () {
     mimeType: this.mimeType,
     size: this.size,
     createdAt: this.createdAt,
+    visibility: this.visibility === "public" ? "public" : "private",
+    artist: this.artist || "",
+    publishedAt: this.publishedAt || null,
+    ownerName: "",
   };
 };
 

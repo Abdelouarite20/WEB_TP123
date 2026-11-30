@@ -1,0 +1,95 @@
+<section class="home-page" aria-labelledby="welcome-title">
+  <div class="welcome">
+    <div class="welcome-copy">
+      <p class="eyebrow">VOTRE ESPACE MUSICAL</p>
+      <h1 id="welcome-title">{{ name() ? 'Bonjour, ' + name() + '.' : 'Bonjour.' }}</h1>
+      <p class="welcome-description">Un espace pour vos morceaux,<br class="desktop-break" /> et le plaisir de les retrouver.</p>
+      <a class="button" routerLink="/tracks">Ouvrir ma bibliothèque <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="record-art" aria-hidden="true">
+      <div class="record-sleeve"><span></span><span></span><span></span><span></span></div>
+      <div class="record-disc"><span></span></div>
+      <span class="art-label">GUITAR PRACTICE CLOUD</span>
+    </div>
+  </div>
+
+  <section class="recent" aria-labelledby="recent-title" [attr.aria-busy]="loading()">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">VOTRE BIBLIOTHÈQUE</p>
+        <h2 id="recent-title">Derniers ajouts</h2>
+      </div>
+      <a class="library-link" routerLink="/tracks">Tout voir <span aria-hidden="true">↗</span></a>
+    </div>
+
+    @if (loading()) {
+      <div class="home-state" role="status">
+        <span class="loading-mark" aria-hidden="true"></span>
+        <p>Chargement de vos derniers morceaux…</p>
+      </div>
+    } @else if (error()) {
+      <div class="home-state">
+        <p class="error" role="alert">{{ error() }}</p>
+        <button type="button" class="button-secondary" (click)="loadRecent()">Réessayer</button>
+      </div>
+    } @else {
+      <ul class="recent-list">
+        @for (track of tracks(); track track.id) {
+          <li>
+            <a class="recent-track" routerLink="/tracks" [attr.aria-label]="'Retrouver ' + track.title + ' dans ma bibliothèque'">
+              <span class="track-cover" [attr.data-cover]="coverVariant(track.id)" aria-hidden="true"><span></span></span>
+              <span class="track-copy"><strong>{{ track.title }}</strong><span>{{ track.originalName }}</span></span>
+              <span class="track-format">{{ format(track) }}</span>
+              <time class="track-date" [attr.datetime]="track.createdAt">{{ track.createdAt | date:'dd/MM/yyyy' }}</time>
+              <span class="track-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        } @empty {
+          <li class="home-state empty-library">
+            <span class="empty-record" aria-hidden="true"><span></span></span>
+            <h3>Votre premier morceau commence ici.</h3>
+            <p>Ajoutez un enregistrement ou un morceau de travail à votre bibliothèque.</p>
+            <a class="button-secondary" routerLink="/tracks">Ajouter un morceau</a>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="community-preview" aria-label="Votre communauté musicale" [attr.aria-busy]="communityLoading()">
+    @if (communityLoading()) { <p class="hint" role="status">Chargement de votre espace communautaire…</p> }
+    @if (communityError()) { <div class="preview-error"><p class="hint" role="status">{{ communityError() }}</p><button type="button" class="button-secondary" (click)="loadCommunity()" [disabled]="communityLoading()">Réessayer</button></div> }
+    <div class="community-columns">
+      @if (publicTracks().length) {
+        <section aria-labelledby="home-discover-title">
+          <div class="section-heading"><h2 id="home-discover-title">À découvrir</h2><a class="library-link" routerLink="/discover">Tout voir ↗</a></div>
+          <ul class="preview-track-list">@for (track of publicTracks(); track track.id) {
+            <li><div class="preview-track-copy"><strong>{{ track.title }}</strong><small>{{ track.artist || track.ownerName }}</small></div><button class="button-quiet preview-play" type="button" (click)="playPreview(track)" [disabled]="player.loading() === track.id" [attr.aria-label]="'Lire ' + track.title">Lire</button></li>
+          }</ul>
+        </section>
+      }
+      @if (sharedTracks().length) {
+        <section aria-labelledby="home-shared-title">
+          <div class="section-heading"><h2 id="home-shared-title">Partagés avec vous</h2><a class="library-link" routerLink="/shared">Tout voir ↗</a></div>
+          <ul class="preview-track-list">@for (track of sharedTracks(); track track.id) {
+            <li><div class="preview-track-copy"><strong>{{ track.title }}</strong><small>Par {{ track.ownerName }}</small></div><button class="button-quiet preview-play" type="button" (click)="playPreview(track, true)" [disabled]="player.loading() === track.id" [attr.aria-label]="'Lire ' + track.title">Lire</button></li>
+          }</ul>
+        </section>
+      }
+    </div>
+    @if (activities().length) {
+      <section class="activity-preview" aria-labelledby="home-activity-title">
+        <div class="section-heading"><h2 id="home-activity-title">Du côté de vos amis</h2><a class="library-link" routerLink="/activity">Toute l’activité ↗</a></div>
+        <ul>@for (activity of activities(); track activity.id) { <li><p><strong>{{ activity.actor.name }}</strong> {{ activityText(activity) }}@if (activity.track) { <span> : {{ activity.track.title }}</span> }.</p><time [attr.datetime]="activity.createdAt">{{ activity.createdAt | date:'dd/MM/yyyy' }}</time></li> }</ul>
+      </section>
+    }
+    @if (!communityLoading() && !publicTracks().length && !sharedTracks().length && !activities().length && !communityError()) {
+      <div class="community-start"><h2>La musique se partage.</h2><p class="hint">Découvrez les publications de la communauté ou retrouvez vos amis pour échanger vos morceaux.</p><div><a class="button-secondary" routerLink="/discover">Découvrir les morceaux</a><a class="button-quiet" routerLink="/friends">Trouver des amis</a></div></div>
+    }
+  </section>
+
+  <div class="practice-note">
+    <span class="note-line" aria-hidden="true"></span>
+    <p>Une idée à la guitare, un enregistrement à reprendre&nbsp;?<br /><span>Gardez vos morceaux à portée de main dans votre bibliothèque.</span></p>
+  </div>
+</section>

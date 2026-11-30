@@ -66,4 +66,25 @@ describe('AuthService', () => {
     expect(service.currentUser()).toBeNull();
     expect(localStorage.getItem('gpc_token')).toBeNull();
   });
+
+  it('ne restaure pas une session fermée à la réception tardive du profil', () => {
+    service.token.set('token-test');
+    service.profile().subscribe();
+    const request = http.expectOne('/api/users/me');
+    service.logout();
+    request.flush(user);
+    expect(service.currentUser()).toBeNull();
+    expect(service.token()).toBeNull();
+  });
+
+  it('partage les chargements simultanés du profil puis permet son actualisation', () => {
+    const results: User[] = [];
+    service.profile().subscribe((value) => results.push(value));
+    service.profile().subscribe((value) => results.push(value));
+    http.expectOne('/api/users/me').flush(user);
+    expect(results).toEqual([user, user]);
+    service.profile().subscribe();
+    http.expectOne('/api/users/me').flush({ ...user, name: 'Alicia' });
+    expect(service.currentUser()?.name).toBe('Alicia');
+  });
 });

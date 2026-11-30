@@ -1,24 +1,48 @@
-<section class="card">
-  <h1>Connexion</h1>
-  <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="loading()">
-    <label for="login-email">Email</label>
-    <input id="login-email" type="email" formControlName="email" autocomplete="username"
-      [readOnly]="loading()" [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid"
-      aria-describedby="login-email-error" />
-    <span id="login-email-error" class="error">
-      @if (form.controls.email.touched && form.controls.email.invalid) { Saisissez une adresse email valide. }
-    </span>
-    <label for="login-password">Mot de passe</label>
-    <input id="login-password" type="password" formControlName="password" autocomplete="current-password"
-      [readOnly]="loading()" [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid"
-      aria-describedby="login-password-error" />
-    <span id="login-password-error" class="error">
-      @if (form.controls.password.touched && form.controls.password.invalid) { Le mot de passe est requis. }
-    </span>
-    <button type="submit" [disabled]="loading()">{{ loading() ? 'Connexion en cours…' : 'Se connecter' }}</button>
-  </form>
-  @if (error()) {
-    <p class="error" role="alert">{{ error() }}</p>
-  }
-  <p><a routerLink="/register">Créer un compte</a></p>
-</section>
+<div class="auth-layout">
+  <aside class="auth-intro" aria-label="Guitar Practice Cloud">
+    <p class="eyebrow">GUITAR PRACTICE CLOUD</p>
+    <h2>Un espace pour <br />votre musique.</h2>
+    <p>Vos enregistrements et vos morceaux de travail, réunis au même endroit.</p>
+    <div class="record-art" aria-hidden="true">
+      <div class="record-sleeve"><span class="sleeve-line"></span><span class="sleeve-line"></span><span class="sleeve-line"></span></div>
+      <div class="record"><span></span></div>
+      <span class="art-caption">JOUER. ÉCOUTER. RECOMMENCER.</span>
+    </div>
+  </aside>
+
+  <section class="auth-panel" aria-labelledby="login-title">
+    <div class="form-heading">
+      <p class="eyebrow">VOTRE ESPACE MUSICAL</p>
+      <h1 id="login-title">Connexion</h1>
+      <p class="hint">Retrouvez votre bibliothèque et reprenez votre session.</p>
+    </div>
+    <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="loading()">
+      <div class="field-group">
+        <label for="login-email">Adresse email</label>
+        <input id="login-email" type="email" formControlName="email" autocomplete="username"
+          placeholder="vous@exemple.fr" [readOnly]="loading()"
+          [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid"
+          aria-describedby="login-email-error" />
+        <span id="login-email-error" class="error field-error">
+          @if (form.controls.email.touched && form.controls.email.invalid) { Saisissez une adresse email valide. }
+        </span>
+      </div>
+      <div class="field-group">
+        <label for="login-password">Mot de passe</label>
+        <input id="login-password" type="password" formControlName="password" autocomplete="current-password"
+          [readOnly]="loading()" [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid"
+          aria-describedby="login-password-error" />
+        <span id="login-password-error" class="error field-error">
+          @if (form.controls.password.touched && form.controls.password.invalid) { Le mot de passe est requis. }
+        </span>
+      </div>
+      @if (error()) {
+        <p class="error form-feedback" role="alert">{{ error() }}</p>
+      }
+      <button class="submit-button" type="submit" [disabled]="loading()">
+        {{ loading() ? 'Connexion en cours…' : 'Se connecter' }}
+      </button>
+    </form>
+    <p class="auth-switch">Pas encore de compte ? <a routerLink="/register">Créer un compte</a></p>
+  </section>
+</div>

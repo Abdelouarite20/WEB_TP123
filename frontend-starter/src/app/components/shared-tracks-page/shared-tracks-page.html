@@ -1,0 +1,28 @@
+<section class="shared-page" aria-labelledby="shared-title">
+  <header class="page-heading"><div><p class="eyebrow">À ÉCOUTER ENSEMBLE</p><h1 id="shared-title">Partagés avec moi</h1><p class="hint">Les morceaux que vos amis partagent avec vous.</p></div><button type="button" class="button-secondary" (click)="load()" [disabled]="loading()">Actualiser</button></header>
+  <label class="search-field" for="shared-search">Rechercher un morceau partagé<input id="shared-search" type="search" [formControl]="search" maxlength="100" placeholder="Titre, artiste ou nom du fichier" autocomplete="off" /></label>
+  @if (downloadError()) { <p class="error feedback" role="alert">{{ downloadError() }}</p> }
+  <section [attr.aria-busy]="loading()" aria-label="Morceaux reçus">
+    <div class="section-heading"><h2>{{ query() ? 'Résultats de recherche' : 'Vos morceaux reçus' }}</h2><span>{{ total() }} {{ total() === 1 ? 'morceau' : 'morceaux' }}</span></div>
+    @if (loading()) { <div class="shared-state" role="status"><p>Chargement des morceaux partagés…</p></div> }
+    @else if (error()) { <div class="shared-state"><p class="error" role="alert">{{ error() }}</p><button type="button" class="button-secondary" (click)="load()">Réessayer</button></div> }
+    @else {
+      <ul class="shared-list">
+        @for (track of tracks(); track track.id) {
+          <li class="shared-track" [class.is-current]="player.currentTrack()?.id === track.id">
+            <span class="track-cover" [attr.data-cover]="coverVariant(track.id)" aria-hidden="true"><span></span></span>
+            <div class="track-copy"><h3>{{ track.title }}</h3>@if (track.artist) { <p>{{ track.artist }}</p> }<p>Partagé par <strong>{{ track.ownerName || 'Compte indisponible' }}</strong></p><span class="share-note" [class.is-public]="track.visibility === 'public'">
+              @if (track.visibility === 'public') { <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a17 17 0 0 1 0 18 17 17 0 0 1 0-18Z" /></svg>Partage public }
+              @else { <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5Z" /></svg>Partage privé }
+            </span></div>
+            <time [attr.datetime]="track.createdAt">{{ track.createdAt | date:'dd/MM/yyyy' }}</time>
+            <div class="track-actions"><button type="button" class="track-play" (click)="play(track)" [disabled]="player.loading() === track.id" [attr.aria-label]="'Lire ' + track.title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z" /></svg>{{ player.loading() === track.id ? 'Chargement…' : 'Lire' }}</button><button type="button" class="button-quiet download-button" (click)="download(track)" [disabled]="downloading().includes(track.id)" [attr.aria-label]="'Télécharger ' + track.title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4" /></svg><span class="sr-only">Télécharger</span></button></div>
+          </li>
+        } @empty {
+          <li class="shared-state" role="status"><span class="empty-record" aria-hidden="true"></span><h3>{{ query() ? 'Aucun morceau trouvé' : 'Les belles découvertes se partagent.' }}</h3><p>{{ query() ? 'Essayez un autre titre ou un autre artiste.' : 'Les morceaux que vos amis partagent avec vous apparaîtront ici.' }}</p>@if (!query()) { <a class="button-secondary" routerLink="/friends">Retrouver mes amis</a> }</li>
+        }
+      </ul>
+    }
+    <mat-paginator [length]="total()" [pageSize]="limit" [pageIndex]="page() - 1" [hidePageSize]="true" [disabled]="loading()" (page)="changePage($event)" aria-label="Pagination des morceaux partagés" />
+  </section>
+</section>

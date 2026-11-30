@@ -1,0 +1,58 @@
+:host { display: block; }
+.page-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.3rem; margin-bottom: 2.3rem; }
+.page-heading h1 { margin: .5rem 0 .8rem; }
+.page-heading p:last-child { margin-bottom: 0; }
+.page-heading > a { font-size: .84rem; }
+.feedback { padding: .9rem 1rem; border-radius: 9px; background: var(--gpc-surface); }
+.community-tabs { display: flex; flex-wrap: wrap; gap: .45rem; padding-bottom: 1.2rem; margin-bottom: 1.4rem; border-bottom: 1px solid var(--gpc-border); }
+.community-tabs button { background: transparent; border-color: transparent; color: var(--gpc-muted); font-size: .87rem; }
+.community-tabs button:hover { background: var(--gpc-surface); color: var(--gpc-text); }
+.community-tabs button[aria-selected='true'] { background: #20392a; border-color: #345540; color: var(--gpc-text); }
+.community-tabs button span { color: var(--gpc-accent); font-size: .8rem; margin-left: .25rem; }
+.section-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .7rem; }
+.section-heading h2 { margin-bottom: 0; }
+.section-heading button { font-size: .8rem; }
+.people-list { list-style: none; padding: 0; margin: 0; }
+.person-row { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; padding: 1.1rem .35rem; border-bottom: 1px solid var(--gpc-border); }
+.avatar { display: grid; place-items: center; flex: 0 0 46px; height: 46px; border-radius: 50%; background: #2b4936; color: #b6edcb; font-weight: 600; font-size: .87rem; }
+.avatar[data-tone='1'] { background: #494234; color: #e5d2aa; }
+.avatar[data-tone='2'] { background: #3c394d; color: #d7cbed; }
+.avatar[data-tone='3'] { background: #30464c; color: #b9dbe4; }
+.person-copy { display: grid; flex: 1; min-width: 110px; gap: .25rem; }
+.person-copy strong { font-weight: 500; color: var(--gpc-text); overflow-wrap: anywhere; }
+.person-copy > span, .person-copy time { font-size: .76rem; color: var(--gpc-muted); }
+.person-row button { font-size: .8rem; padding: .55rem .9rem; }
+.person-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.remove-friend:hover, .decline-invitation:hover, .cancel-invitation:hover { color: var(--gpc-danger); }
+.invitations-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+.invitations-grid h2 { font-size: 1.05rem; margin: 1rem 0 .5rem; }
+.invitation-row .person-actions { width: 100%; margin-left: 62px; }
+.invitation-empty { padding: 1.5rem 0; font-size: .87rem; }
+.community-state { min-height: 250px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 2.5rem 1rem; text-align: center; }
+.community-state h2, .community-state h3, .community-state p { margin: 0; }
+.community-state h2 { font-weight: 500; font-size: 1.3rem; }
+.community-state p { max-width: 44ch; font-size: .9rem; }
+.empty-circles { display: block; width: 66px; height: 66px; position: relative; border: 1px solid #41684f; border-radius: 50%; margin-bottom: .6rem; }
+.empty-circles::after { content: ''; position: absolute; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--gpc-accent); top: 10px; left: 30px; background: var(--gpc-bg); }
+.search-heading h2 { margin: .5rem 0 .6rem; }
+.search-heading p { font-size: .9rem; }
+.people-search { display: flex; align-items: flex-end; flex-wrap: wrap; gap: .8rem; max-width: 640px; }
+.people-search label { flex: 1 1 220px; font-size: .84rem; }
+.people-search button { font-size: .84rem; }
+.search-help { font-size: .75rem; margin: .8rem 0 2rem; }
+.search-status { font-size: .85rem; }
+.relationship-label { font-size: .78rem; color: var(--gpc-muted); }
+@media (max-width: 800px) { .invitations-grid { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; } }
+@media (max-width: 520px) {
+  .page-heading { gap: 1rem; margin-bottom: 1.8rem; }
+  .community-tabs { gap: .2rem; }
+  .community-tabs button { padding: .65rem .6rem; font-size: .78rem; }
+  .person-row { gap: .75rem; }
+  .avatar { flex-basis: 40px; height: 40px; }
+  .person-copy { min-width: 105px; }
+  .person-copy strong { font-size: .91rem; }
+  .person-row > .relationship-label { margin-left: 52px; }
+  .invitation-row .person-actions { margin-left: 52px; }
+  .people-search { align-items: stretch; }
+  .people-search button { flex: 1; }
+}

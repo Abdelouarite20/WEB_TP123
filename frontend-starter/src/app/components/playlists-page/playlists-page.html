@@ -1,0 +1,111 @@
+<section class="playlists-page" aria-labelledby="playlists-title">
+  <header class="page-heading">
+    <div><p class="eyebrow">VOTRE MUSIQUE, À VOTRE FAÇON</p><h1 id="playlists-title">Mes playlists</h1><p class="hint">Réunissez les morceaux qui vont bien ensemble.</p></div>
+    <button #createTrigger type="button" class="create-playlist-button" (click)="openCreate()" [disabled]="saving()" [attr.aria-expanded]="createOpen()" aria-controls="create-playlist-form">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Créer une playlist
+    </button>
+  </header>
+  @if (success()) { <p class="success feedback" role="status">{{ success() }}</p> }
+  @if (actionError()) { <p class="error feedback" role="alert">{{ actionError() }}</p> }
+
+  <div class="playlist-layout">
+    <aside class="playlists-nav" aria-label="Vos playlists">
+      <div class="nav-heading"><h2>Vos playlists <span>{{ playlists().length }}</span></h2><button class="button-quiet icon-button" type="button" (click)="loadPlaylists()" [disabled]="listLoading() || saving()" aria-label="Actualiser les playlists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 3M4 15l2 3a7 7 0 0 0 12-1" /></svg></button></div>
+      @if (createOpen()) {
+        <form id="create-playlist-form" class="creation-form" novalidate (submit)="$event.preventDefault(); createPlaylist()" [attr.aria-busy]="saving()">
+          <label for="playlist-name">Nom de la playlist</label>
+          <input #createInput id="playlist-name" [formControl]="createName" maxlength="80" placeholder="Une nouvelle session" [readOnly]="saving()" [attr.aria-invalid]="createName.touched && createName.invalid" aria-describedby="playlist-name-error" />
+          @if (createName.touched && createName.invalid) { <p id="playlist-name-error" class="error field-error">Choisissez un nom de 1 à 80 caractères.</p> }
+          <div class="form-actions"><button type="submit" [disabled]="saving() || listLoading()">{{ saving() ? 'Création…' : 'Créer' }}</button><button type="button" class="button-quiet" (click)="closeCreate()" [disabled]="saving()">Annuler</button></div>
+        </form>
+      }
+      @if (listLoading()) {
+        <p class="hint nav-state" role="status">Chargement des playlists…</p>
+      } @else if (listError()) {
+        <div class="nav-state"><p class="error" role="alert">{{ listError() }}</p><button type="button" class="button-secondary" (click)="loadPlaylists()">Réessayer</button></div>
+      } @else {
+        <ul class="playlist-list">
+          @for (playlist of playlists(); track playlist.id) {
+            <li><button type="button" class="playlist-choice" [class.is-selected]="selectedId() === playlist.id" [attr.aria-pressed]="selectedId() === playlist.id" [disabled]="saving()" (click)="selectPlaylist(playlist)">
+              <span class="mini-art" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h12M4 10h12M4 15h6m7-2v7m0-7 4-1v7" /><circle cx="14.5" cy="20" r="2.5" /><circle cx="18.5" cy="19" r="2.5" /></svg></span>
+              <span class="playlist-choice-copy"><strong>{{ playlist.name }}</strong><span>{{ playlist.trackIds.length }} {{ playlist.trackIds.length === 1 ? 'morceau' : 'morceaux' }}</span></span>
+            </button></li>
+          } @empty {
+            <li class="hint nav-state">Vos playlists apparaîtront ici.</li>
+          }
+        </ul>
+      }
+    </aside>
+
+    <section class="playlist-content" [attr.aria-busy]="detailLoading() || saving()" aria-label="Contenu de la playlist">
+      @if (detailLoading()) {
+        <div class="playlist-state" role="status"><span class="state-record" aria-hidden="true"></span><p>Chargement de la playlist…</p></div>
+      } @else if (detailError()) {
+        <div class="playlist-state"><p class="error" role="alert">{{ detailError() }}</p><button type="button" class="button-secondary" (click)="retryDetail()">Réessayer</button></div>
+      } @else if (detail(); as playlist) {
+        <header class="playlist-heading">
+          <div class="playlist-art" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="playlist-heading-copy"><p class="eyebrow">PLAYLIST PERSONNELLE</p><h2>{{ playlist.name }}</h2><p>{{ playlist.tracks.length }} {{ playlist.tracks.length === 1 ? 'morceau' : 'morceaux' }} <span aria-hidden="true">·</span> Créée le <time [attr.datetime]="playlist.createdAt">{{ playlist.createdAt | date:'dd/MM/yyyy' }}</time></p></div>
+        </header>
+        <div class="playlist-toolbar">
+          <div class="playback-actions">
+            <button type="button" class="play-playlist-button" (click)="playAll()" [disabled]="!playlist.tracks.length || saving()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z" /></svg>Lire la playlist</button>
+            <button type="button" class="button-secondary shuffle-button" [class.is-active]="player.shuffle()" [attr.aria-pressed]="player.shuffle()" (click)="player.toggleShuffle()" [disabled]="!playlist.tracks.length || saving()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c2 0 4-3 6-6s4-6 6-6h3m-4-4 4 4-4 4" /></svg>Aléatoire</button>
+          </div>
+          <div class="edit-actions"><button type="button" class="button-quiet" (click)="openRename()" [disabled]="saving()">Renommer</button><button type="button" class="button-quiet delete-playlist" (click)="deletePlaylist()" [disabled]="saving()">Supprimer</button></div>
+        </div>
+        @if (renameOpen()) {
+          <form class="rename-form" novalidate (submit)="$event.preventDefault(); renamePlaylist()">
+            <label for="rename-playlist">Nom de la playlist</label><input id="rename-playlist" [formControl]="renameName" maxlength="80" [readOnly]="saving()" [attr.aria-invalid]="renameName.touched && renameName.invalid" aria-describedby="rename-error" />
+            @if (renameName.touched && renameName.invalid) { <p id="rename-error" class="error field-error">Choisissez un nom de 1 à 80 caractères.</p> }
+            <div class="form-actions"><button type="submit" [disabled]="saving()">Enregistrer</button><button type="button" class="button-quiet" (click)="renameOpen.set(false)" [disabled]="saving()">Annuler</button></div>
+          </form>
+        }
+        <div class="tracks-heading"><h3>Dans cette playlist</h3><button type="button" class="button-secondary add-tracks-button" (click)="openAddTracks()" [disabled]="saving() || catalogLoading()" [attr.aria-expanded]="adding()" aria-controls="add-playlist-tracks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Ajouter des morceaux</button></div>
+        @if (adding()) {
+          <section id="add-playlist-tracks" class="add-panel" aria-labelledby="add-tracks-title" [attr.aria-busy]="catalogLoading() || saving()">
+            <div class="add-heading"><div><h3 id="add-tracks-title">Choisir dans ma bibliothèque</h3><p class="hint">Les morceaux sélectionnés seront ajoutés à la fin de la playlist.</p></div><button type="button" class="button-quiet icon-button" (click)="cancelAdd()" [disabled]="saving()" aria-label="Fermer l’ajout de morceaux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button></div>
+            @if (catalogLoading()) {
+              <p class="hint" role="status">Chargement de votre bibliothèque…</p>
+            } @else if (catalogError()) {
+              <p class="error" role="alert">{{ catalogError() }}</p><button type="button" class="button-secondary" (click)="openAddTracks()">Réessayer</button>
+            } @else {
+              <label class="search-label" for="playlist-track-search">Rechercher un morceau<input type="search" id="playlist-track-search" placeholder="Titre ou nom du fichier" [value]="search()" (input)="changeSearch($event)" [readOnly]="saving()" /></label>
+              <ul class="track-choices">
+                @for (track of availableTracks(); track track.id) {
+                  <li><label class="track-checkbox"><input type="checkbox" [checked]="checkedIds().includes(track.id)" (change)="toggleTrack(track.id, $event)" [disabled]="saving()" /><span><strong>{{ track.title }}</strong><small>{{ track.originalName }}</small></span></label></li>
+                } @empty {
+                  <li class="hint choices-empty">{{ search() ? 'Aucun morceau ne correspond à votre recherche.' : catalog().length ? 'Tous vos morceaux sont déjà dans cette playlist.' : 'Votre bibliothèque est vide.' }} @if (!catalog().length) { <a routerLink="/tracks">Importer un morceau</a> }</li>
+                }
+              </ul>
+              <div class="form-actions"><button type="button" class="confirm-add-tracks" (click)="addSelectedTracks()" [disabled]="!checkedIds().length || saving()">{{ saving() ? 'Ajout…' : 'Ajouter la sélection' }} @if (checkedIds().length) { <span>({{ checkedIds().length }})</span> }</button><button type="button" class="button-quiet" (click)="cancelAdd()" [disabled]="saving()">Annuler</button></div>
+            }
+          </section>
+        }
+        <ol class="playlist-tracks">
+          @for (track of playlist.tracks; track track.id; let index = $index; let first = $first; let last = $last) {
+            <li class="playlist-track" [class.is-current]="player.currentTrack()?.id === track.id">
+              <span class="track-number" aria-hidden="true">{{ index + 1 }}</span>
+              <span class="track-cover" [attr.data-cover]="coverVariant(track.id)" aria-hidden="true"><span></span></span>
+              <span class="track-copy"><strong>{{ track.title }}</strong><small>{{ track.originalName }}</small>@if (player.currentTrack()?.id === track.id) { <span class="current-label">Dans le lecteur</span> }</span>
+              <div class="track-actions">
+                <button type="button" class="track-play" (click)="playTrack(track)" [disabled]="saving() || player.loading() === track.id" [attr.aria-label]="'Lire ' + track.title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z" /></svg><span>{{ player.loading() === track.id ? 'Chargement…' : 'Lire' }}</span></button>
+                <div class="order-actions"><button type="button" class="button-quiet icon-button" (click)="moveTrack(index, -1)" [disabled]="first || saving()" [attr.aria-label]="'Monter ' + track.title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg></button><button type="button" class="button-quiet icon-button" (click)="moveTrack(index, 1)" [disabled]="last || saving()" [attr.aria-label]="'Descendre ' + track.title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></div>
+                <button type="button" class="button-quiet icon-button remove-track" (click)="removeTrack(track)" [disabled]="saving()" [attr.aria-label]="'Retirer ' + track.title + ' de la playlist'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+              </div>
+            </li>
+          } @empty {
+            <li class="playlist-state"><span class="state-record" aria-hidden="true"></span><h3>Une playlist, tout est à écrire.</h3><p>Ajoutez les morceaux de votre bibliothèque pour commencer.</p></li>
+          }
+        </ol>
+        @if (playlist.tracks.length) { <p class="queue-hint hint">Les morceaux s’enchaînent automatiquement. Utilisez les flèches pour choisir leur ordre.</p> }
+      } @else if (listLoading()) {
+        <div class="playlist-state" role="status"><span class="state-record" aria-hidden="true"></span><p>Chargement de vos playlists…</p></div>
+      } @else if (listError()) {
+        <div class="playlist-state"><span class="state-record" aria-hidden="true"></span><p>Vos playlists seront accessibles une fois la connexion rétablie.</p></div>
+      } @else {
+        <div class="playlist-state initial-state"><span class="state-record" aria-hidden="true"></span><h2>Votre musique, bien accompagnée.</h2><p>Créez une playlist pour vos sessions et vos envies du moment.</p><button type="button" class="button-secondary" (click)="openCreate()" [disabled]="saving()">Créer ma première playlist</button></div>
+      }
+    </section>
+  </div>
+</section>

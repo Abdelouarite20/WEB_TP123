@@ -1,22 +1,43 @@
-<section class="card">
-  <h1>Mon profil</h1>
-  <button type="button" (click)="load()" [disabled]="loading() || saving()">Actualiser mon profil</button>
-  @if (loading()) { <p role="status">Chargement du profil…</p> }
-  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
-  @if (success()) { <p role="status">{{ success() }}</p> }
+<section class="profile-page" aria-labelledby="profile-title">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">VOTRE COMPTE</p>
+      <h1 id="profile-title">Mon profil</h1>
+      <p class="hint">Vos informations personnelles, simplement.</p>
+    </div>
+    <button class="button-secondary refresh-button" type="button" (click)="load()" [disabled]="loading() || saving()">
+      Actualiser mon profil
+    </button>
+  </header>
+  @if (loading()) { <p class="profile-feedback hint" role="status">Chargement du profil…</p> }
+  @if (error()) { <p class="profile-feedback error" role="alert">{{ error() }}</p> }
+  @if (success()) { <p class="profile-feedback success" role="status">{{ success() }}</p> }
+
   @if (auth.currentUser(); as user) {
-    <p>
-      <b>{{ user.name }}</b><br />{{ user.email }}<br />
-      Membre depuis {{ user.createdAt | date: 'dd/MM/yyyy' }}
-    </p>
-    <form [formGroup]="form" (ngSubmit)="save()" [attr.aria-busy]="saving()">
-      <label for="profile-name">Nouveau nom</label>
-      <input id="profile-name" formControlName="name" autocomplete="name" [readOnly]="loading() || saving()"
-        [attr.aria-invalid]="form.controls.name.touched && form.controls.name.invalid" aria-describedby="profile-name-error" />
-      <span id="profile-name-error" class="error">
-        @if (form.controls.name.touched && form.controls.name.invalid) { Le nom doit contenir au moins 2 caractères. }
-      </span>
-      <button type="submit" [disabled]="loading() || saving()">{{ saving() ? 'Enregistrement…' : 'Enregistrer' }}</button>
-    </form>
+    <div class="profile-layout">
+      <aside class="profile-identity" aria-label="Votre identité">
+        <span class="profile-avatar" aria-hidden="true">{{ initials() }}</span>
+        <h2>{{ user.name }}</h2>
+        <p class="profile-email">{{ user.email }}</p>
+        <p class="member-since">Membre depuis le<br /><time [attr.datetime]="user.createdAt">{{ user.createdAt | date: 'dd/MM/yyyy' }}</time></p>
+      </aside>
+      <section class="profile-editor" aria-labelledby="profile-edit-title">
+        <h2 id="profile-edit-title">Informations du profil</h2>
+        <p class="hint">Choisissez le nom affiché dans votre espace musical.</p>
+        <form [formGroup]="form" (ngSubmit)="save()" [attr.aria-busy]="saving()">
+          <div class="field-group">
+            <label for="profile-name">Nom affiché</label>
+            <input id="profile-name" formControlName="name" autocomplete="name" [readOnly]="loading() || saving()"
+              [attr.aria-invalid]="form.controls.name.touched && form.controls.name.invalid" aria-describedby="profile-name-error" />
+            <span id="profile-name-error" class="error field-error">
+              @if (form.controls.name.touched && form.controls.name.invalid) { Le nom doit contenir au moins 2 caractères. }
+            </span>
+          </div>
+          <div class="form-actions">
+            <button type="submit" [disabled]="loading() || saving()">{{ saving() ? 'Enregistrement…' : 'Enregistrer' }}</button>
+          </div>
+        </form>
+      </section>
+    </div>
   }
 </section>

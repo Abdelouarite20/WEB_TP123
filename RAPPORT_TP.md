@@ -1,8 +1,10 @@
-# Compte rendu — TP1, TP2 et TP3 Angular
+# Compte rendu — Guitar Practice Cloud
 
-Ce rapport regroupe le travail réalisé sur les trois séances autour de l'application **Guitar Practice Cloud**. Le projet a été réalisé **individuellement**.
+Ce rapport reprend le travail des trois premières séances autour de **Guitar Practice Cloud**, puis présente les fonctionnalités ajoutées par la suite. Le projet a été réalisé **individuellement**.
 
 L'objectif général était de compléter le frontend Angular fourni tout en conservant le backend Express/Mongoose pour les missions obligatoires. J'ai suivi l'ordre des sujets : missions 0, 1, 2, 3, 5, 6 et 7. Il n'y a pas de mission 4 dans les sujets fournis.
+
+Les résultats de vérification des sections TP1 à TP3 décrivent la version initiale, avant les extensions.
 
 Les captures et sorties de commandes sont regroupées dans [docs/preuves/README.md](docs/preuves/README.md).
 
@@ -338,7 +340,7 @@ Les tests ajoutés couvrent notamment :
 - gestion d'erreurs dans les composants ;
 - révocation des `ObjectURL`.
 
-### Résultats obtenus
+### Résultats obtenus lors du TP3
 
 | Vérification | Résultat |
 |---|---|
@@ -398,4 +400,72 @@ Ces trois TP m'ont surtout permis de mieux comprendre comment une application An
 6. traiter les opérations asynchrones avec plusieurs états, notamment l'upload ;
 7. écrire des tests qui vérifient le contrat HTTP sans dépendre d'une base de données réelle.
 
-Le détail de l'utilisation de l'assistant IA et des difficultés sur lesquelles il m'a aidé est présenté dans [RAPPORT_IA_MODELE.md](RAPPORT_IA_MODELE.md).
+Le détail de l'utilisation de l'assistant IA et des difficultés sur lesquelles il m'a aidé est présenté dans [RAPPORT_IA.md](RAPPORT_IA.md).
+
+
+---
+
+# Suite du projet — Version étendue
+
+Après les trois TP, le projet ne se limite plus à une bibliothèque personnelle. Il permet aussi de constituer des playlists, de découvrir des morceaux publics et de partager des fichiers entre amis. Contrairement aux premières missions, cette partie nécessite de faire évoluer le frontend **et** le backend.
+
+## Navigation et accueil
+
+La page `/home` donne un aperçu de l'espace personnel : derniers ajouts, publications publiques, morceaux reçus et activité des amis. Les nouvelles routes `/playlists`, `/shared`, `/friends` et `/activity` sont protégées par le guard. La route `/discover` reste publique, tout comme les pages de connexion et d'inscription. Le profil et la bibliothèque restent accessibles après authentification.
+
+## Évolution de la bibliothèque et du lecteur
+
+La recherche est maintenant envoyée au serveur avec les paramètres de pagination. Elle porte sur le titre, l'artiste et le nom du fichier. Le formulaire d'import accepte toujours `audio` et `title`, mais peut aussi transmettre `artist` et `visibility`. La visibilité est privée par défaut. Les formats autorisés et la limite de 25 Mo sont conservés.
+
+Le lecteur a été déplacé vers un service commun, `audio-player.service.ts`. Il conserve le morceau courant, la file de lecture, la position, le volume et le mode aléatoire sous forme d'état réactif. La lecture peut donc continuer pendant les changements de page. Le service gère également les requêtes en cours et libère les ObjectURL inutilisées. Dans la bibliothèque, `/api/tracks/queue` permet de préparer une file de lecture indépendante de la page affichée.
+
+## Playlists
+
+Une playlist appartient à un utilisateur et contient une liste ordonnée de références vers ses morceaux. Il est possible de la créer, la renommer, modifier son contenu et son ordre, la lire ou la supprimer. Les modifications passent par `PlaylistService` et les routes `/api/playlists`. Le modèle `Playlist` conserve les données dans MongoDB. Le serveur vérifie que les morceaux sélectionnés appartiennent bien au compte connecté et refuse les doublons. Supprimer une playlist ne supprime pas les fichiers audio ; supprimer un morceau retire en revanche sa référence des playlists concernées.
+
+## Amis et invitations
+
+La recherche par nom passe par `/api/users/search`. Les résultats ne contiennent pas les adresses email. Un utilisateur peut envoyer une invitation, l'annuler, accepter ou refuser une invitation reçue. Le modèle `Friendship` représente la relation entre les deux comptes. Le serveur distingue l'expéditeur et le destinataire et contrôle les actions autorisées. La suppression d'une amitié révoque les partages associés dans les deux sens.
+
+## Visibilité, découverte et partage
+
+Un morceau public apparaît dans Découvrir et peut être écouté sans compte. Un morceau privé reste réservé au propriétaire et aux amis explicitement autorisés. Le propriétaire choisit les destinataires dans son espace bibliothèque. Les morceaux reçus sont présentés dans une page séparée. Il est également possible de partager explicitement un morceau public ; retirer ce partage ne retire pas sa visibilité publique.
+
+La lecture et le téléchargement appliquent les mêmes contrôles côté serveur. Un changement de visibilité efface les partages existants. Un partage privé révoqué ne permet plus de nouvelles lectures ou téléchargements, mais une copie déjà récupérée ne peut pas être effacée à distance. Le lien avec la relation d'amitié empêche qu'une nouvelle amitié réactive automatiquement les anciens droits.
+
+## Activité des amis
+
+Le fil rassemble les publications publiques des amis, les morceaux explicitement partagés avec le compte et les relations d'amitié acceptées. Il est calculé à partir de l'état actuel des données et non à partir d'une collection d'événements permanente. Ainsi, un partage révoqué ou une publication redevenue privée disparaît des entrées correspondantes.
+
+## Routes principales ajoutées
+
+| Méthode | Route | Utilisation |
+|---|---|---|
+| GET / POST | `/api/playlists` | Liste et création des playlists |
+| GET / PATCH / DELETE | `/api/playlists/:id` | Consultation, modification et suppression |
+| GET | `/api/tracks/queue` | File de lecture personnelle |
+| GET | `/api/tracks/public` | Catalogue public |
+| GET | `/api/tracks/shared` | Morceaux reçus |
+| PATCH | `/api/tracks/:id/visibility` | Changement de visibilité |
+| GET / PUT | `/api/tracks/:id/shares` | Consultation et modification des destinataires |
+| GET | `/api/tracks/:id/download` | Téléchargement autorisé |
+| GET | `/api/users/search` | Recherche d'utilisateurs |
+| GET / POST | `/api/friend-requests` | Invitations |
+| PATCH | `/api/friend-requests/:id` | Réponse ou annulation |
+| GET | `/api/friends` | Liste des amis |
+| DELETE | `/api/friends/:userId` | Suppression d'une amitié |
+| GET | `/api/activity` | Fil d'activité paginé |
+
+Le détail des paramètres et des erreurs se trouve dans [API_CONTRACT.md](API_CONTRACT.md).
+
+## Vérification de la version actuelle
+
+Le code contient désormais 19 fichiers de tests frontend et trois fichiers de tests backend (`api.test.js`, `playlists.test.js` et `community.test.js`). Ces fichiers complètent les tests initiaux avec les nouvelles pages et services. Leur présence ne signifie pas que tous les tests ont été exécutés avec succès : les résultats chiffrés précédents restent ceux du TP3. Il faut relancer `npm test` dans chaque dossier et `npm run build` dans le frontend pour obtenir un nouveau bilan.
+
+Pour la démonstration, deux sessions distinctes permettent de vérifier le fonctionnement des invitations, du partage et de sa révocation, ainsi que l'accès public après déconnexion.
+
+[Vidéo de présentation du projet](https://drive.google.com/file/d/1KLqWSti1B58mexmQpIdWmEFJzweXBaop/view?usp=sharing)
+
+## Bilan de la version finale
+
+La séparation entre les services Angular et les composants reste utile avec l'augmentation du nombre de fonctionnalités. Le principal changement est que la sécurité ne repose plus uniquement sur la propriété d'un fichier : le backend doit également prendre en compte sa visibilité, les relations d'amitié et les autorisations de partage. Le lecteur global et les playlists montrent aussi l'intérêt d'un état partagé entre les pages. Le projet est ainsi passé d'une bibliothèque audio individuelle à une application avec des fonctionnalités communautaires.

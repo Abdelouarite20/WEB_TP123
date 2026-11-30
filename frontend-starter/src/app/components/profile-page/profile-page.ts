@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -18,6 +18,10 @@ export class ProfilePageComponent implements OnInit {
   readonly saving = signal(false);
   readonly error = signal('');
   readonly success = signal('');
+  readonly initials = computed(() => {
+    const names = (this.auth.currentUser()?.name ?? '').trim().split(/\s+/).filter(Boolean);
+    return names.length ? (names[0][0] + (names.length > 1 ? names[names.length - 1][0] : '')).toLocaleUpperCase('fr-FR') : '';
+  });
   readonly form = new FormGroup({
     name: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(2)] }),
   });

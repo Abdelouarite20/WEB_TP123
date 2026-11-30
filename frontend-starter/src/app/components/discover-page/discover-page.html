@@ -1,0 +1,48 @@
+<section class="discover-page" aria-labelledby="discover-title">
+  <header class="page-heading"><p class="eyebrow">LA COMMUNAUTÉ</p><h1 id="discover-title">Découvrir</h1><p class="hint">Des morceaux à écouter, des idées à partager.</p>
+    @if (!auth.token()) { <p class="visitor-note">Les morceaux publics sont ouverts à tous. <a routerLink="/register">Créez un compte</a> pour conserver votre musique et retrouver vos amis.</p> }
+  </header>
+  <label class="search-field" for="discover-search"><span>Rechercher un morceau public</span><input id="discover-search" type="search" [formControl]="search" maxlength="100" placeholder="Titre, artiste ou nom du fichier" autocomplete="off" /></label>
+  @if (downloadError()) { <p class="error feedback" role="alert">{{ downloadError() }}</p> }
+
+  @if (!query()) {
+    <section class="newest-section" aria-labelledby="newest-title" [attr.aria-busy]="newestLoading()">
+      <div class="section-heading"><div><p class="eyebrow">FRAÎCHEMENT PUBLIÉS</p><h2 id="newest-title">Nouveautés</h2></div><button type="button" class="button-quiet" (click)="loadNewest()" [disabled]="newestLoading()">Actualiser</button></div>
+      @if (newestLoading()) { <p class="loading-state" role="status">Chargement des nouveautés…</p> }
+      @else if (newestError()) { <div class="inline-error"><p class="error" role="alert">{{ newestError() }}</p><button type="button" class="button-secondary" (click)="loadNewest()">Réessayer</button></div> }
+      @else {
+        <ul class="newest-list">
+          @for (track of newest(); track track.id) {
+            <li><button class="recent-track" type="button" (click)="play(track, true)" [disabled]="player.loading() === track.id" [attr.aria-label]="'Lire ' + track.title">
+              <span class="track-cover" [attr.data-cover]="coverVariant(track.id)" aria-hidden="true"><span></span></span>
+              <span class="recent-copy"><strong>{{ track.title }}</strong><span>{{ track.artist || track.ownerName || 'Compte indisponible' }}</span></span><svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z" /></svg>
+            </button></li>
+          } @empty { <li class="newest-empty hint">Les prochaines publications de la communauté apparaîtront ici.</li> }
+        </ul>
+      }
+    </section>
+  }
+
+  <section class="catalog-section" aria-labelledby="public-tracks-title" [attr.aria-busy]="loading()">
+    <div class="section-heading"><h2 id="public-tracks-title">{{ query() ? 'Résultats de recherche' : 'Tous les morceaux publics' }}</h2><span class="result-count">{{ total() }} {{ total() === 1 ? 'morceau' : 'morceaux' }}</span></div>
+    @if (loading()) { <p class="loading-state" role="status">Chargement des morceaux…</p> }
+    @else if (error()) { <div class="inline-error"><p class="error" role="alert">{{ error() }}</p><button type="button" class="button-secondary" (click)="load()">Réessayer</button></div> }
+    @else {
+      <ul class="public-grid">
+        @for (track of tracks(); track track.id) {
+          <li><article class="music-card" [class.is-current]="player.currentTrack()?.id === track.id">
+            <div class="card-cover" [attr.data-cover]="coverVariant(track.id)" aria-hidden="true"><span></span><b></b></div>
+            <h3>{{ track.title }}</h3>
+            @if (track.artist) { <p class="artist">{{ track.artist }}</p> }
+            <p class="publisher">Publié par <strong>{{ track.ownerName || 'Compte indisponible' }}</strong></p>
+            <time [attr.datetime]="track.publishedAt || track.createdAt">{{ (track.publishedAt || track.createdAt) | date:'dd/MM/yyyy' }}</time>
+            <div class="card-actions"><button type="button" class="track-play" (click)="play(track)" [disabled]="player.loading() === track.id" [attr.aria-label]="(player.loading() === track.id ? 'Chargement de ' : 'Lire ') + track.title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z" /></svg>{{ player.loading() === track.id ? '…' : 'Lire' }}</button><button type="button" class="button-quiet download-button" (click)="download(track)" [disabled]="downloading().includes(track.id)" [attr.aria-label]="'Télécharger ' + track.title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4" /></svg><span class="sr-only">Télécharger</span></button></div>
+          </article></li>
+        } @empty {
+          <li class="catalog-empty" role="status"><span class="empty-record" aria-hidden="true"></span><h3>{{ query() ? 'Aucun morceau trouvé' : 'La découverte commence avec vous.' }}</h3><p>{{ query() ? 'Essayez un autre titre ou le nom d’un artiste.' : 'Les morceaux publiés par la communauté apparaîtront ici.' }}</p>@if (!query() && auth.token()) { <a class="button-secondary" routerLink="/tracks">Ouvrir ma bibliothèque</a> }</li>
+        }
+      </ul>
+    }
+    <mat-paginator [length]="total()" [pageSize]="limit" [pageIndex]="page() - 1" [hidePageSize]="true" [disabled]="loading()" (page)="changePage($event)" aria-label="Pagination des morceaux publics" />
+  </section>
+</section>

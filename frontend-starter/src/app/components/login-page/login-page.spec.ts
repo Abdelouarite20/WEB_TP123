@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { provideRouter, Router } from '@angular/router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LoginPageComponent } from './login-page';
 
 describe('LoginPageComponent', () => {
@@ -43,5 +43,19 @@ describe('LoginPageComponent', () => {
     expect(component.loading()).toBe(false);
     const element: HTMLElement = fixture.nativeElement;
     expect(element.querySelector('[role="alert"]')?.textContent).toContain('Email ou mot de passe incorrect.');
+  });
+
+  it('ouvre l’accueil musical après une connexion réussie', () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const fixture = TestBed.createComponent(LoginPageComponent);
+    fixture.componentInstance.form.setValue({ email: 'alice@example.test', password: 'valeur-fictive' });
+    fixture.componentInstance.submit();
+    http.expectOne('/api/auth/login').flush({
+      token: 'test-token',
+      user: { id: 'alice', name: 'Alice', email: 'alice@example.test', createdAt: '2026-01-01T00:00:00.000Z' },
+    });
+    expect(navigate).toHaveBeenCalledWith('/home');
+    expect(fixture.componentInstance.loading()).toBe(false);
+    navigate.mockRestore();
   });
 });

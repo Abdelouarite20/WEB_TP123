@@ -1,0 +1,63 @@
+<section aria-labelledby="friends-title">
+  <header class="page-heading">
+    <div><p class="eyebrow">VOTRE CERCLE MUSICAL</p><h1 id="friends-title">Mes amis</h1><p class="hint">Retrouvez les personnes avec qui écouter et partager.</p></div>
+    <a class="button-secondary" routerLink="/activity">Voir l’activité des amis <span aria-hidden="true">↗</span></a>
+  </header>
+  @if (success()) { <p class="feedback success" role="status">{{ success() }}</p> }
+  @if (actionError()) { <p class="feedback error" role="alert">{{ actionError() }}</p> }
+  <div class="community-tabs" role="tablist" aria-label="Votre communauté" (keydown)="tabKey($event)">
+    <button id="friends-tab-friends" role="tab" type="button" [attr.aria-selected]="tab() === 'friends'" [attr.tabindex]="tab() === 'friends' ? 0 : -1" aria-controls="friends-panel" (click)="setTab('friends')">Mes amis <span>{{ friends().length }}</span></button>
+    <button id="friends-tab-invitations" role="tab" type="button" [attr.aria-selected]="tab() === 'invitations'" [attr.tabindex]="tab() === 'invitations' ? 0 : -1" aria-controls="friends-panel" (click)="setTab('invitations')">Invitations @if (invitationsCount()) { <span>{{ invitationsCount() }}</span> }</button>
+    <button id="friends-tab-search" role="tab" type="button" [attr.aria-selected]="tab() === 'search'" [attr.tabindex]="tab() === 'search' ? 0 : -1" aria-controls="friends-panel" (click)="setTab('search')">Trouver des amis</button>
+  </div>
+  <section id="friends-panel" role="tabpanel" [attr.aria-labelledby]="'friends-tab-' + tab()" [attr.aria-busy]="loading()">
+    @if (loading()) {
+      <p class="community-state hint" role="status">Chargement de votre communauté…</p>
+    } @else if (loadError()) {
+      <div class="community-state"><p class="error" role="alert">{{ loadError() }}</p><button type="button" class="button-secondary" (click)="load()">Réessayer</button></div>
+    } @else if (tab() === 'friends') {
+      <div class="section-heading"><h2>Votre cercle</h2><button type="button" class="button-quiet" (click)="load()" [disabled]="!!busy()">Actualiser</button></div>
+      <ul class="people-list">
+        @for (friend of friends(); track friend.id) {
+          <li class="person-row"><span class="avatar" [attr.data-tone]="tone(friend.id)" aria-hidden="true">{{ initials(friend.name) }}</span><span class="person-copy"><strong>{{ friend.name }}</strong><span>Dans votre cercle musical</span></span><button type="button" class="button-quiet remove-friend" (click)="removeFriend(friend)" [disabled]="!!busy()">{{ busy() === 'remove:' + friend.id ? 'Retrait…' : 'Retirer' }}</button></li>
+        } @empty {
+          <li class="community-state"><span class="empty-circles" aria-hidden="true"></span><h2>La musique se partage aussi.</h2><p class="hint">Recherchez une personne et invitez-la à rejoindre votre cercle.</p><button type="button" class="button-secondary" (click)="setTab('search')">Trouver des amis</button></li>
+        }
+      </ul>
+    } @else if (tab() === 'invitations') {
+      <div class="invitations-grid">
+        <section aria-labelledby="received-title"><h2 id="received-title">Invitations reçues</h2><ul class="people-list">
+          @for (request of received(); track request.id) {
+            <li class="person-row invitation-row"><span class="avatar" [attr.data-tone]="tone(request.from.id)" aria-hidden="true">{{ initials(request.from.name) }}</span><span class="person-copy"><strong>{{ request.from.name }}</strong><time [attr.datetime]="request.createdAt">{{ request.createdAt | date:'dd/MM/yyyy' }}</time></span><div class="person-actions"><button type="button" class="accept-invitation" (click)="respond(request, 'accept')" [disabled]="!!busy()">Accepter</button><button type="button" class="button-quiet decline-invitation" (click)="respond(request, 'decline')" [disabled]="!!busy()">Refuser</button></div></li>
+          } @empty { <li class="invitation-empty hint">Vous n’avez pas d’invitation en attente.</li> }
+        </ul></section>
+        <section aria-labelledby="sent-title"><h2 id="sent-title">Invitations envoyées</h2><ul class="people-list">
+          @for (request of sent(); track request.id) {
+            <li class="person-row invitation-row"><span class="avatar" [attr.data-tone]="tone(request.to.id)" aria-hidden="true">{{ initials(request.to.name) }}</span><span class="person-copy"><strong>{{ request.to.name }}</strong><span>En attente de réponse</span></span><button type="button" class="button-quiet cancel-invitation" (click)="respond(request, 'cancel')" [disabled]="!!busy()">Annuler</button></li>
+          } @empty { <li class="invitation-empty hint">Aucune invitation envoyée pour le moment.</li> }
+        </ul></section>
+      </div>
+    } @else {
+      <div class="search-heading"><h2>Retrouver quelqu’un</h2><p class="hint">Recherchez un nom pour envoyer une invitation.</p></div>
+      <form class="people-search" (submit)="$event.preventDefault(); searchPeople()" [attr.aria-busy]="searching()">
+        <label for="people-search">Nom de la personne<input id="people-search" type="search" [formControl]="query" maxlength="80" placeholder="Au moins 2 caractères" aria-describedby="people-search-help" /></label>
+        <button type="submit" [disabled]="searching() || !!busy()">{{ searching() ? 'Recherche…' : 'Rechercher' }}</button>
+      </form>
+      <p id="people-search-help" class="hint search-help">Seuls les noms sont affichés. Votre adresse email reste personnelle.</p>
+      @if (searchError()) { <p class="error" role="alert">{{ searchError() }}</p> }
+      @if (searching()) { <p class="hint search-status" role="status">Recherche en cours…</p> }
+      <ul class="people-list search-results">
+        @for (user of results(); track user.id) {
+          <li class="person-row"><span class="avatar" [attr.data-tone]="tone(user.id)" aria-hidden="true">{{ initials(user.name) }}</span><span class="person-copy"><strong>{{ user.name }}</strong></span>
+            @if (user.relationship === 'none') { <button type="button" class="invite-person" (click)="invite(user)" [disabled]="!!busy()">{{ busy() === 'invite:' + user.id ? 'Envoi…' : 'Inviter' }}</button> }
+            @else if (user.relationship === 'friend') { <span class="relationship-label">Déjà amis</span> }
+            @else if (user.relationship === 'sent') { <span class="relationship-label">Invitation envoyée</span> }
+            @else { <button type="button" class="button-secondary" (click)="setTab('invitations')">Voir l’invitation</button> }
+          </li>
+        } @empty {
+          @if (searched() && !searching() && !searchError()) { <li class="community-state"><h3>Aucune personne trouvée.</h3><p class="hint">Essayez un autre nom ou quelques lettres supplémentaires.</p></li> }
+        }
+      </ul>
+    }
+  </section>
+</section>

@@ -1,0 +1,22 @@
+<section aria-labelledby="activity-title">
+  <header class="page-heading"><div><p class="eyebrow">VOTRE CERCLE EN MUSIQUE</p><h1 id="activity-title">L’activité des amis</h1><p class="hint">Les dernières publications et les morceaux partagés avec vous.</p></div><button type="button" class="button-secondary" (click)="load()" [disabled]="loading()">Actualiser</button></header>
+  <section class="activity-feed" [attr.aria-busy]="loading()" aria-label="Activités récentes">
+    @if (loading()) { <p class="feed-state hint" role="status">Chargement des activités…</p> }
+    @else if (error()) { <div class="feed-state"><p class="error" role="alert">{{ error() }}</p><button type="button" class="button-secondary" (click)="load()">Réessayer</button></div> }
+    @else {
+      <ol class="activity-list">
+        @for (activity of items(); track activity.id) {
+          <li class="activity-row"><span class="avatar" aria-hidden="true">{{ initials(activity.actor.name) }}</span><div class="activity-copy"><p><strong>{{ activity.actor.name }}</strong>
+            @if (activity.type === 'published') { a publié un morceau. }
+            @else if (activity.type === 'shared') { a partagé un morceau avec vous. }
+            @else { fait maintenant partie de vos amis. }
+          </p><time [attr.datetime]="activity.createdAt">{{ activity.createdAt | date:'dd/MM/yyyy à HH:mm' }}</time>
+          @if (activity.track; as track) { <div class="activity-track"><span class="track-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="2" /></svg></span><span class="track-title">{{ track.title }}</span><button type="button" class="activity-play" (click)="play(activity)" [disabled]="player.loading() === track.id" [attr.aria-label]="'Lire ' + track.title">{{ player.loading() === track.id ? 'Chargement…' : 'Lire' }}</button></div> }
+          </div></li>
+        } @empty { <li class="feed-state"><span class="empty-record" aria-hidden="true"></span><h2>Votre cercle est encore au calme.</h2><p class="hint">Les nouvelles publications de vos amis et leurs partages apparaîtront ici.</p><a class="button-secondary" routerLink="/friends">Retrouver mes amis</a></li> }
+      </ol>
+    }
+  </section>
+  @if (total() > limit) { <nav class="feed-pagination" aria-label="Pagination de l’activité"><button type="button" class="button-secondary" (click)="go(page() - 1)" [disabled]="loading() || page() === 1">Précédent</button><span>Page {{ page() }} sur {{ pages() }}</span><button type="button" class="button-secondary" (click)="go(page() + 1)" [disabled]="loading() || page() === pages()">Suivant</button></nav> }
+  <p class="feed-link"><a routerLink="/discover">Découvrir les morceaux publics <span aria-hidden="true">↗</span></a></p>
+</section>

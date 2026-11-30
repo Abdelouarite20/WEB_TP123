@@ -45,6 +45,20 @@ describe('authInterceptor', () => {
     request.flush({});
   });
 
+  it('authentifie les playlists et la file complète sans divulguer le token à une URL externe', () => {
+    auth.token.set('token-fictif');
+    for (const url of ['/api/playlists', '/api/playlists/playlist-test', '/api/tracks/queue']) {
+      client.get(url).subscribe();
+      const request = http.expectOne(url);
+      expect(request.request.headers.get('Authorization')).toBe('Bearer token-fictif');
+      request.flush({});
+    }
+    client.get('https://example.test/api/playlists').subscribe();
+    const external = http.expectOne('https://example.test/api/playlists');
+    expect(external.request.headers.has('Authorization')).toBe(false);
+    external.flush({});
+  });
+
   it('ne transmet pas le token aux routes publiques ni aux URL externes', () => {
     auth.token.set('token-fictif');
     for (const url of ['/api/auth/login', '/api/health', 'https://example.test/api/tracks']) {
@@ -74,6 +88,20 @@ describe('authInterceptor', () => {
     http.expectOne('/api/auth/login').flush({}, { status: 401, statusText: 'Unauthorized' });
     expect(auth.token()).toBe('token-fictif');
     expect(router.navigateByUrl).not.toHaveBeenCalled();
+  });
+
+  it('authentifie les fonctions communautaires et laisse la découverte publique anonyme', () => {
+    auth.token.set('token-fictif');
+    for (const url of ['/api/friends', '/api/friend-requests/request-test', '/api/users/search?q=Alice', '/api/activity?page=1']) {
+      client.get(url).subscribe();
+      const request = http.expectOne(url);
+      expect(request.request.headers.get('Authorization')).toBe('Bearer token-fictif');
+      request.flush({});
+    }
+    client.get('/api/tracks/public?page=1').subscribe();
+    const publicRequest = http.expectOne('/api/tracks/public?page=1');
+    expect(publicRequest.request.headers.has('Authorization')).toBe(false);
+    publicRequest.flush({ items: [] });
   });
 
   it('préserve une nouvelle session si une ancienne requête reçoit un 401', () => {

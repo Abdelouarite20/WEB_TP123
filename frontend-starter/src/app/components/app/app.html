@@ -1,20 +1,69 @@
-<header>
-  <div>
-    <b>Guitar Practice Cloud</b>
-    <small>Le cloud qui manque à votre ampli</small>
-  </div>
-  <nav aria-label="Navigation principale">
-    @if (auth.token()) {
-      <a routerLink="/tracks" routerLinkActive="active" ariaCurrentWhenActive="page">Backing tracks</a>
-      <a routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page">Profil</a>
-      <button type="button" (click)="logout()">Se déconnecter</button>
-    } @else {
-      <a routerLink="/login" routerLinkActive="active" ariaCurrentWhenActive="page">Connexion</a>
-      <a routerLink="/register" routerLinkActive="active" ariaCurrentWhenActive="page">Inscription</a>
+<a class="skip-link" href="#main-content">Aller au contenu</a>
+<div [class.app-shell]="auth.token()" [class.guest-shell]="!auth.token()">
+  @if (auth.token()) {
+    <header class="mobile-header">
+      <a class="brand" routerLink="/home" aria-label="Guitar Practice Cloud, accueil" (click)="closeMenu()">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9v6M9 5v14M13 8v8M17 3v18M21 9v6" /></svg></span>
+        <span>GPC<small>Guitar Practice Cloud</small></span>
+      </a>
+      <button #menuToggle type="button" class="menu-toggle button-secondary" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen()" aria-controls="app-navigation">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+        {{ menuOpen() ? 'Fermer' : 'Menu' }}
+      </button>
+    </header>
+    <aside #sidebar class="sidebar" [class.is-open]="menuOpen()">
+      <a class="brand desktop-brand" routerLink="/home" aria-label="Guitar Practice Cloud, accueil">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9v6M9 5v14M13 8v8M17 3v18M21 9v6" /></svg></span>
+        <span>GPC<small>Guitar Practice Cloud</small></span>
+      </a>
+      <p class="nav-label">Votre espace</p>
+      <nav id="app-navigation" aria-label="Navigation principale">
+        <a routerLink="/home" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z" /></svg>Accueil
+        </a>
+        <a routerLink="/discover" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m16 8-3 5-5 3 3-5Z" /></svg>Découvrir</a>
+        <a routerLink="/tracks" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M8 4v16m5-15 5-1 3 15-5 1Z" /></svg>Ma bibliothèque
+        </a>
+        <a routerLink="/playlists" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12M4 11h12M4 16h7m6-4v8m0-8 4-1v7" /><circle cx="15" cy="20" r="2" /></svg>Mes playlists
+        </a>
+        <a routerLink="/shared" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="3" /><circle cx="18" cy="5" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8 10 7-4M8 14l7 4" /></svg>Partagés avec moi</a>
+        <a routerLink="/friends" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" /><path d="M3 21v-2a6 6 0 0 1 12 0v2m1-16a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2" /></svg>Mes amis</a>
+        <a routerLink="/activity" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4" /></svg>Activité des amis</a>
+        <a routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="closeMenu()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21v-2a8 8 0 0 1 16 0v2" /></svg>Mon profil
+        </a>
+      </nav>
+      <div class="sidebar-note" aria-hidden="true"><span class="note-disc"></span><span>Un espace pour votre musique.</span></div>
+      <div class="sidebar-account">
+        <a class="account-link" routerLink="/profile" (click)="closeMenu()">
+          <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+          <span class="account-name">{{ auth.currentUser()?.name || 'Votre compte' }}<small>Espace personnel</small></span>
+        </a>
+        <button type="button" class="logout button-quiet" (click)="logout()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6m5-12 4 4-4 4m-7-4h11" /></svg>Déconnexion
+        </button>
+      </div>
+    </aside>
+  } @else {
+    <header class="guest-header">
+      <a class="brand" routerLink="/login" aria-label="Guitar Practice Cloud, connexion">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9v6M9 5v14M13 8v8M17 3v18M21 9v6" /></svg></span>
+        <span>GPC<small>Guitar Practice Cloud</small></span>
+      </a>
+      <nav aria-label="Accès au compte">
+        <a routerLink="/discover" routerLinkActive="active" ariaCurrentWhenActive="page">Découvrir</a>
+        <a routerLink="/login" routerLinkActive="active" ariaCurrentWhenActive="page">Connexion</a>
+        <a class="button button-secondary" routerLink="/register" routerLinkActive="active" ariaCurrentWhenActive="page">Créer un compte</a>
+      </nav>
+    </header>
+  }
+  <main id="main-content" tabindex="-1">
+    @if (auth.token() && profileError() && !auth.currentUser()) {
+      <p class="profile-notice" role="status">Votre profil n’a pas pu être chargé. <a routerLink="/profile">Ouvrir mon profil</a></p>
     }
-  </nav>
-</header>
-
-<main>
-  <router-outlet />
-</main>
+    <router-outlet />
+  </main>
+  <app-audio-player />
+</div>

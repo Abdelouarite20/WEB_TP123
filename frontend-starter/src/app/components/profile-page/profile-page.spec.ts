@@ -70,4 +70,18 @@ describe('ProfilePageComponent', () => {
     const element: HTMLElement = fixture.nativeElement;
     expect(element.textContent).toContain('Votre nom a été mis à jour.');
   });
+
+  it('actualise les initiales de l’avatar quand le nom est modifié', () => {
+    const fixture = TestBed.createComponent(ProfilePageComponent);
+    fixture.detectChanges();
+    http.expectOne('/api/users/me').flush({ ...user, name: 'Alice Laurent' });
+    fixture.detectChanges();
+    const element: HTMLElement = fixture.nativeElement;
+    expect(element.querySelector('.profile-avatar')?.textContent?.trim()).toBe('AL');
+    fixture.componentInstance.form.controls.name.setValue('Camille Jeanne Martin');
+    fixture.componentInstance.save();
+    http.expectOne('/api/users/me').flush({ ...user, name: 'Camille Jeanne Martin' });
+    fixture.detectChanges();
+    expect(element.querySelector('.profile-avatar')?.textContent?.trim()).toBe('CM');
+  });
 });

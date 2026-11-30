@@ -1,13 +1,14 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { tap } from 'rxjs';
+import { Observable, finalize, shareReplay, tap } from 'rxjs';
 import { AuthResponse } from '../models/auth-response.model';
 import { User } from '../models/user.model';
 
-/** Handles authentication and the current user's profile. */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
+  private profileRequest?: Observable<User>;
+  private profileRequestToken?: string | null;
 
   readonly currentUser = signal<User | null>(null);
   readonly token = signal<string | null>(localStorage.getItem('gpc_token'));
@@ -25,9 +26,20 @@ export class AuthService {
   }
 
   profile() {
-    return this.http
+    const requestedToken = this.token();
+    if (this.profileRequest && this.profileRequestToken === requestedToken) return this.profileRequest;
+    const request: Observable<User> = this.http
       .get<User>('/api/users/me')
-      .pipe(tap((user) => this.currentUser.set(user)));
+      .pipe(
+        tap((user) => {
+          if (this.token() === requestedToken) this.currentUser.set(user);
+        }),
+        finalize(() => { if (this.profileRequest === request) this.profileRequest = undefined; }),
+        shareReplay({ bufferSize: 1, refCount: true }),
+      );
+    this.profileRequest = request;
+    this.profileRequestToken = requestedToken;
+    return request;
   }
 
   update(name: string) {

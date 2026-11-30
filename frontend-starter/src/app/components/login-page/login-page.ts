@@ -44,7 +44,7 @@ export class LoginPageComponent {
     ).subscribe({
       next: () => {
         console.debug('[LoginPage] Connexion réussie');
-        void this.router.navigateByUrl('/tracks');
+        void this.router.navigateByUrl('/home');
       },
       error: (error: HttpErrorResponse) => {
         this.error.set(error.status === 0

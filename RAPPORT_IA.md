@@ -1,6 +1,6 @@
-# Rapport d'utilisation de l'IA — TP1, TP2 et TP3
+# Rapport d'utilisation de l'IA — Guitar Practice Cloud
 
-Ce document présente la manière dont j'ai utilisé un assistant IA pendant les trois TP. L'IA m'a surtout servi lorsque je bloquais sur un point technique, pour vérifier une compréhension ou pour m'aider à diagnostiquer une erreur. Je n'ai pas utilisé l'IA comme une source de vérité : les propositions ont été comparées au sujet, au contrat de l'API et au code du projet, puis vérifiées par des tests ou dans le navigateur.
+Ce document présente la manière dont j'ai utilisé un assistant IA pendant les trois TP, puis distingue l’aide documentée lors de la suite du projet. Les résultats et les questions des sections TP1 à TP3 sont ceux du travail initial. L'IA m'a surtout servi lorsque je bloquais sur un point technique, pour vérifier une compréhension ou pour m'aider à diagnostiquer une erreur. Je n'ai pas utilisé l'IA comme une source de vérité : les propositions ont été comparées au sujet, au contrat de l'API et au code du projet, puis vérifiées par des tests ou dans le navigateur.
 
 **Assistant utilisé :** CHATGPT
 Les preuves d'exécution et les captures sont regroupées dans [docs/preuves/README.md](docs/preuves/README.md). Le compte rendu technique complet se trouve dans [RAPPORT_TP.md](RAPPORT_TP.md).
@@ -308,3 +308,21 @@ L'IA m'a été la plus utile sur les points où plusieurs couches du projet se c
 Je n'ai pas retenu automatiquement toutes les propositions. Par exemple, je n'ai pas modifié le backend pour les missions principales, je n'ai pas remplacé la pagination serveur par un découpage local et je n'ai pas ajouté les options facultatives qui n'étaient pas nécessaires au sujet.
 
 Le point important pour moi est d'être capable de retrouver le code concerné et d'expliquer les choix réalisés sans dépendre de l'assistant.
+
+
+---
+
+## Suite du projet
+
+Après les TP123, le projet a été étendu avec un lecteur global, des playlists, des relations d'amitié, des partages et un catalogue public. Le compte rendu technique décrit leur fonctionnement dans la version actuelle. Pour les premières missions, les questions et les réponses de l'assistant sont détaillées dans les sections précédentes. Pour la suite, les échanges de développement n'ont pas tous été conservés dans le rapport initial ; il ne serait donc pas exact de reconstituer des prompts ou des résultats de tests après coup.
+
+### Préparation de la démonstration
+
+ChatGPT a été sollicité pour donner divers idée et m'aider dans le code et les tests
+
+[Voir la vidéo de présentation](https://drive.google.com/file/d/1KLqWSti1B58mexmQpIdWmEFJzweXBaop/view?usp=sharing).
+
+
+### Points techniques à savoir expliquer
+
+Les extensions nécessitent notamment de comprendre pourquoi le lecteur est un service partagé, pourquoi une playlist conserve des identifiants plutôt que des copies de fichiers, comment le backend vérifie une invitation ou un partage, et pourquoi une révocation ne peut pas supprimer un fichier déjà téléchargé. Ces points sont détaillés dans [RAPPORT_TP.md](RAPPORT_TP.md) et [API_CONTRACT.md](API_CONTRACT.md).

@@ -62,6 +62,17 @@ describe('TrackService', () => {
     expect(result).toBe(blob);
   });
 
+  it('récupère la file complète de métadonnées sans charger les fichiers audio', () => {
+    let result: Track[] = [];
+    service.queue().subscribe((response) => result = response.items);
+    const request = http.expectOne('/api/tracks/queue');
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.keys()).toEqual([]);
+    request.flush({ items: [track] });
+    expect(result).toEqual([track]);
+    http.expectNone('/api/tracks/track-1/audio');
+  });
+
   it('supprime la piste avec DELETE et accepte la réponse 204', () => {
     let completed = false;
     service.delete(track.id).subscribe(() => completed = true);
@@ -69,5 +80,53 @@ describe('TrackService', () => {
     expect(request.request.method).toBe('DELETE');
     request.flush(null, { status: 204, statusText: 'No Content' });
     expect(completed).toBe(true);
+  });
+
+  it('recherche dans la bibliothèque personnelle avec la pagination conservée', () => {
+    service.list(2, 5, '  guitare  ').subscribe();
+    const request = http.expectOne('/api/tracks?page=2&limit=5&search=guitare');
+    expect(request.request.method).toBe('GET');
+    request.flush({ items: [], page: 2, limit: 5, total: 0, pages: 1 });
+  });
+
+  it('distingue découverte publique et partages reçus dans les requêtes', () => {
+    service.discover(1, 12, 'Blues').subscribe();
+    http.expectOne('/api/tracks/public?page=1&limit=12&search=Blues').flush({ items: [] });
+    service.shared(2, 10, 'session').subscribe();
+    http.expectOne('/api/tracks/shared?page=2&limit=10&search=session').flush({ items: [] });
+  });
+
+  it('envoie le choix de visibilité et l’artiste facultatif à l’import', () => {
+    const file = new File(['audio'], 'session.mp3', { type: 'audio/mpeg' });
+    service.upload(file, 'Session', 'public', '  Artiste de test  ').subscribe();
+    const request = http.expectOne('/api/tracks');
+    const body = request.request.body as FormData;
+    expect(body.get('visibility')).toBe('public');
+    expect(body.get('artist')).toBe('Artiste de test');
+    expect(request.request.reportUploadProgress).toBe(true);
+    request.flush(track, { status: 201, statusText: 'Created' });
+  });
+
+  it('modifie uniquement la visibilité et remplace les autorisations explicites de partage', () => {
+    service.setVisibility(track.id, 'public').subscribe();
+    const visibility = http.expectOne('/api/tracks/track-1/visibility');
+    expect(visibility.request.method).toBe('PATCH');
+    expect(visibility.request.body).toEqual({ visibility: 'public' });
+    visibility.flush({ ...track, visibility: 'public' });
+    service.shares(track.id).subscribe();
+    http.expectOne('/api/tracks/track-1/shares').flush({ items: [] });
+    service.setShares(track.id, ['friend-test']).subscribe();
+    const sharing = http.expectOne('/api/tracks/track-1/shares');
+    expect(sharing.request.method).toBe('PUT');
+    expect(sharing.request.body).toEqual({ userIds: ['friend-test'] });
+    sharing.flush({ items: [] });
+  });
+
+  it('demande un téléchargement binaire via HttpClient', () => {
+    service.download(track.id).subscribe();
+    const request = http.expectOne('/api/tracks/track-1/download');
+    expect(request.request.method).toBe('GET');
+    expect(request.request.responseType).toBe('blob');
+    request.flush(new Blob(['audio'], { type: 'audio/mpeg' }));
   });
 });

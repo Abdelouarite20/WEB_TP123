@@ -1,28 +1,55 @@
-<section class="card">
-  <h1>Créer un compte</h1>
-  <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="loading()">
-    <label for="register-name">Nom</label>
-    <input id="register-name" formControlName="name" autocomplete="name" [readOnly]="loading()"
-      [attr.aria-invalid]="form.controls.name.touched && form.controls.name.invalid" aria-describedby="register-name-error" />
-    <span id="register-name-error" class="error">
-      @if (form.controls.name.touched && form.controls.name.invalid) { Le nom doit contenir au moins 2 caractères. }
-    </span>
-    <label for="register-email">Email</label>
-    <input id="register-email" type="email" formControlName="email" autocomplete="username" [readOnly]="loading()"
-      [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid" aria-describedby="register-email-error" />
-    <span id="register-email-error" class="error">
-      @if (form.controls.email.touched && form.controls.email.invalid) { Saisissez une adresse email valide. }
-    </span>
-    <label for="register-password">Mot de passe</label>
-    <input id="register-password" type="password" formControlName="password" autocomplete="new-password" [readOnly]="loading()"
-      [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid" aria-describedby="register-password-error" />
-    <span id="register-password-error" class="error">
-      @if (form.controls.password.touched && form.controls.password.invalid) { Utilisez au moins 8 caractères. }
-    </span>
-    <button type="submit" [disabled]="loading()">{{ loading() ? 'Inscription en cours…' : 'Créer mon compte' }}</button>
-  </form>
-  @if (error()) {
-    <p class="error" role="alert">{{ error() }}</p>
-  }
-  <p><a routerLink="/login">Déjà inscrit ?</a></p>
-</section>
+<div class="auth-layout">
+  <aside class="auth-intro" aria-label="Guitar Practice Cloud">
+    <p class="eyebrow">GUITAR PRACTICE CLOUD</p>
+    <h2>Gardez une place <br />pour vos idées.</h2>
+    <p>Conservez vos enregistrements et retrouvez vos morceaux à chaque session.</p>
+    <div class="strings-art" aria-hidden="true">
+      <div class="strings-frame"><span></span><span></span><span></span><span></span><span></span><span></span><b></b></div>
+      <span class="art-caption">VOTRE MUSIQUE COMMENCE ICI.</span>
+    </div>
+  </aside>
+
+  <section class="auth-panel" aria-labelledby="register-title">
+    <div class="form-heading">
+      <p class="eyebrow">VOTRE ESPACE MUSICAL</p>
+      <h1 id="register-title">Créer un compte</h1>
+      <p class="hint">Quelques informations pour ouvrir votre bibliothèque.</p>
+    </div>
+    <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="loading()">
+      <div class="field-group">
+        <label for="register-name">Nom</label>
+        <input id="register-name" formControlName="name" autocomplete="name" placeholder="Votre nom" [readOnly]="loading()"
+          [attr.aria-invalid]="form.controls.name.touched && form.controls.name.invalid" aria-describedby="register-name-error" />
+        <span id="register-name-error" class="error field-error">
+          @if (form.controls.name.touched && form.controls.name.invalid) { Le nom doit contenir au moins 2 caractères. }
+        </span>
+      </div>
+      <div class="field-group">
+        <label for="register-email">Adresse email</label>
+        <input id="register-email" type="email" formControlName="email" autocomplete="username" placeholder="vous@exemple.fr"
+          [readOnly]="loading()" [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid"
+          aria-describedby="register-email-error" />
+        <span id="register-email-error" class="error field-error">
+          @if (form.controls.email.touched && form.controls.email.invalid) { Saisissez une adresse email valide. }
+        </span>
+      </div>
+      <div class="field-group">
+        <label for="register-password">Mot de passe</label>
+        <input id="register-password" type="password" formControlName="password" autocomplete="new-password" [readOnly]="loading()"
+          [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid"
+          aria-describedby="register-password-help register-password-error" />
+        <span id="register-password-help" class="hint password-help">8 caractères minimum.</span>
+        <span id="register-password-error" class="error field-error">
+          @if (form.controls.password.touched && form.controls.password.invalid) { Utilisez au moins 8 caractères. }
+        </span>
+      </div>
+      @if (error()) {
+        <p class="error form-feedback" role="alert">{{ error() }}</p>
+      }
+      <button class="submit-button" type="submit" [disabled]="loading()">
+        {{ loading() ? 'Inscription en cours…' : 'Créer mon compte' }}
+      </button>
+    </form>
+    <p class="auth-switch">Déjà inscrit ? <a routerLink="/login">Se connecter</a></p>
+  </section>
+</div>

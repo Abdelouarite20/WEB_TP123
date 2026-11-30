@@ -40,7 +40,7 @@ export class RegisterPageComponent {
     ).subscribe({
       next: () => {
         console.debug('[RegisterPage] Inscription réussie');
-        void this.router.navigateByUrl('/profile');
+        void this.router.navigateByUrl('/home');
       },
       error: (error: HttpErrorResponse) => {
         this.error.set(error.status === 0
